@@ -86,7 +86,7 @@ export const cvGeneratorService = {
         // Resumen Profesional
         if (cvData.professionalSummary) {
             children.push(
-                createSectionHeadingDocx('Perfil Profesional'),
+                createSectionHeadingDocx('Perfil profesional'),
                 new Paragraph({
                     spacing: { after: 140 },
                     children: [new TextRun({ text: cvData.professionalSummary, size: 21 })]
@@ -96,7 +96,7 @@ export const cvGeneratorService = {
 
         // Habilidades relevantes para el puesto, de cualquier sector.
         if (cvData.keySkills && cvData.keySkills.length > 0) {
-            children.push(createSectionHeadingDocx('Habilidades clave'));
+            children.push(createSectionHeadingDocx('Habilidades'));
             for (const group of cvData.keySkills) {
                 children.push(
                     new Paragraph({
@@ -112,7 +112,7 @@ export const cvGeneratorService = {
 
         // Experiencia Laboral
         if (cvData.workExperience && cvData.workExperience.length > 0) {
-            children.push(createSectionHeadingDocx('Experiencia Profesional'));
+            children.push(createSectionHeadingDocx('Experiencia laboral'));
             for (const exp of cvData.workExperience) {
                 children.push(
                     new Paragraph({
@@ -137,7 +137,7 @@ export const cvGeneratorService = {
 
         // Proyectos Académicos y Personales
         if (cvData.academicAndPersonalProjects && cvData.academicAndPersonalProjects.length > 0) {
-            children.push(createSectionHeadingDocx('Proyectos Relevantes'));
+            children.push(createSectionHeadingDocx('Proyectos'));
             for (const proj of cvData.academicAndPersonalProjects) {
                 children.push(
                     new Paragraph({
@@ -167,9 +167,9 @@ export const cvGeneratorService = {
             }
         }
 
-        // Formación Académica
+        // Educación
         if (cvData.education && cvData.education.length > 0) {
-            children.push(createSectionHeadingDocx('Formación Académica'));
+            children.push(createSectionHeadingDocx('Educación'));
             for (const edu of cvData.education) {
                 children.push(
                     new Paragraph({
@@ -187,9 +187,9 @@ export const cvGeneratorService = {
             }
         }
 
-        // Certificaciones y Cursos
+        // Certificaciones
         if (cvData.certificationsAndCourses && cvData.certificationsAndCourses.length > 0) {
-            children.push(createSectionHeadingDocx('Certificaciones y Cursos'));
+            children.push(createSectionHeadingDocx('Certificaciones'));
             for (const cert of cvData.certificationsAndCourses) {
                 children.push(
                     new Paragraph({
@@ -206,7 +206,7 @@ export const cvGeneratorService = {
             children.push(
                 createSectionHeadingDocx('Idiomas'),
                 new Paragraph({
-                    children: [new TextRun({ text: cvData.languages.join('  •  '), size: 20 })]
+                    children: [new TextRun({ text: cvData.languages.join('  |  '), size: 20 })]
                 })
             );
         }
@@ -258,13 +258,13 @@ export const cvGeneratorService = {
 
             // Perfil Profesional
             if (cvData.professionalSummary) {
-                addSectionTitle('Perfil Profesional');
+                addSectionTitle('Perfil profesional');
                 doc.font('Helvetica').fontSize(10).text(cvData.professionalSummary, { align: 'justify' });
             }
 
             // Habilidades relevantes para el puesto, de cualquier sector.
             if (cvData.keySkills?.length) {
-                addSectionTitle('Habilidades clave');
+                addSectionTitle('Habilidades');
                 for (const group of cvData.keySkills) {
                     doc.font('Helvetica-Bold').fontSize(9.5).text(`${group.category}: `, { continued: true });
                     doc.font('Helvetica').fontSize(9.5).text(group.skills.join(', '));
@@ -274,13 +274,13 @@ export const cvGeneratorService = {
 
             // Experiencia Profesional
             if (cvData.workExperience?.length) {
-                addSectionTitle('Experiencia Profesional');
+                addSectionTitle('Experiencia laboral');
                 for (const exp of cvData.workExperience) {
                     doc.font('Helvetica-Bold').fontSize(10).text(`${exp.role} — ${exp.company}`, { continued: true });
                     doc.font('Helvetica-Oblique').fontSize(9.5).fillColor('#555555').text(` (${exp.period})`);
                     doc.fillColor('#111111');
                     for (const ach of exp.achievements || []) {
-                        doc.font('Helvetica').fontSize(9.5).text(`•  ${ach}`, { indent: 12 });
+                        doc.font('Helvetica').fontSize(9.5).text(`-  ${ach}`, { indent: 12 });
                     }
                     doc.moveDown(0.3);
                 }
@@ -288,7 +288,7 @@ export const cvGeneratorService = {
 
             // Proyectos
             if (cvData.academicAndPersonalProjects?.length) {
-                addSectionTitle('Proyectos Relevantes');
+                addSectionTitle('Proyectos');
                 for (const proj of cvData.academicAndPersonalProjects) {
                     const toolsStr = proj.toolsAndMethods?.length ? ` — ${proj.toolsAndMethods.join(', ')}` : '';
                     doc.font('Helvetica-Bold').fontSize(10).text(`${proj.name} [${proj.type}]`, { continued: true });
@@ -296,7 +296,7 @@ export const cvGeneratorService = {
                     doc.fillColor('#111111');
                     doc.font('Helvetica').fontSize(9.5).text(proj.description);
                     for (const hl of proj.highlights || []) {
-                        doc.font('Helvetica').fontSize(9.5).text(`•  ${hl}`, { indent: 12 });
+                        doc.font('Helvetica').fontSize(9.5).text(`-  ${hl}`, { indent: 12 });
                     }
                     doc.moveDown(0.3);
                 }
@@ -304,7 +304,7 @@ export const cvGeneratorService = {
 
             // Educación
             if (cvData.education?.length) {
-                addSectionTitle('Formación Académica');
+                addSectionTitle('Educación');
                 for (const edu of cvData.education) {
                     doc.font('Helvetica-Bold').fontSize(9.5).text(`${edu.degree} — ${edu.institution}`, { continued: true });
                     doc.font('Helvetica').fontSize(9.5).fillColor('#555555')
@@ -315,16 +315,16 @@ export const cvGeneratorService = {
 
             // Certificaciones
             if (cvData.certificationsAndCourses?.length) {
-                addSectionTitle('Certificaciones y Cursos');
+                addSectionTitle('Certificaciones');
                 for (const cert of cvData.certificationsAndCourses) {
-                    doc.font('Helvetica').fontSize(9.5).text(`•  ${cert}`, { indent: 12 });
+                    doc.font('Helvetica').fontSize(9.5).text(`-  ${cert}`, { indent: 12 });
                 }
             }
 
             // Idiomas
             if (cvData.languages?.length) {
                 addSectionTitle('Idiomas');
-                doc.font('Helvetica').fontSize(9.5).text(cvData.languages.join('  •  '));
+                doc.font('Helvetica').fontSize(9.5).text(cvData.languages.join('  |  '));
             }
 
             doc.end();

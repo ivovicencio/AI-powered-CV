@@ -59,6 +59,7 @@ Está pensado para **uso público y abierto**: cualquiera que abra la URL puede 
 
 ## Funcionalidades
 
+- **Constructor guiado:** si todavía no tenés CV, `crear-cv` te hace una pregunta por pantalla (objetivo, experiencia, datos, formación, habilidades e idiomas), arma el CV con esos datos y deja que la IA pula solo el resumen y los logros. Si la IA falla, igual podés descargar la versión determinística.
 - **Extracción de ofertas:** pegás una URL pública y el backend prioriza datos estructurados de ofertas (JobPosting/JSON-LD), con lectura del contenido visible como alternativa. Si el sitio bloquea el acceso, podés pegar el texto manualmente.
 - **Adaptación con IA para distintos sectores:** Groq identifica competencias, experiencia relevante y habilidades transferibles en el CV, y las relaciona con la oferta. Los términos ATS se usan de forma natural, sin inventar requisitos, experiencia ni logros.
 - **Postulación espontánea:** elegí un rubro y después una empresa, multinacional u organismo público (o escribí el nombre de tu destino), subí tu CV y generá una versión orientada a ese destino junto con una nota editable para acompañar el envío. No hace falta que exista una oferta: **armadito no envía ni guarda el CV**, el envío lo hacés vos.
@@ -91,6 +92,7 @@ Navegador
           ├── /api/job/extract    → axios + cheerio → descripción de la oferta
           ├── /api/cv/adapt       → pdf-parse/mammoth → Groq → JSON AdaptedCv
           ├── /api/cv/proactive   → mismo pipeline + nota para envío espontáneo
+          ├── /api/cv/build       → respuestas del constructor → CV + pulido opcional
           └── /api/cv/export/*    → docx / pdfkit → archivo para descargar
 ```
 
@@ -146,7 +148,7 @@ curl http://localhost:4200/api/health
 Para correr todas las verificaciones:
 
 ```bash
-npm test           # 8 tests del front + smoke del rate limit
+npm test           # tests del front + smoke tests del backend
 npm run build      # build de producción con service worker
 ```
 
@@ -158,6 +160,7 @@ Se leen desde `backend/.env` en local y desde **Environment Variables** en Verce
 |---|---|---|---|
 | `GROQ_API_KEY` | Sí | — | Credencial de Groq. Nunca va al navegador. |
 | `GROQ_MODEL` | No | `openai/gpt-oss-120b` | Modelo usado en la adaptación. |
+| `GROQ_BUILDER_MODEL` | No | igual a `GROQ_MODEL` | Modelo para pulir el CV del constructor. |
 | `RATE_LIMIT_MAX` | No | `10` | Solicitudes por IP y ventana. |
 | `RATE_LIMIT_WINDOW_MS` | No | `3600000` | Duración de la ventana en milisegundos. |
 | `DAILY_ADAPT_LIMIT` | No | `50` | Adaptaciones por día. |
@@ -171,12 +174,13 @@ El modelo `llama-3.3-70b-versatile` fue retirado por Groq en 08/2026; no lo uses
 ## Uso
 
 1. **Elegí el modo:** **Tengo una oferta** (flujo original) o **Elegí a quién enviarlo** (postulación espontánea).
-2. **Subí tu CV:** arrastralo al área punteada o hacé clic para buscarlo (PDF o DOCX, máx. 4 MB).
-3. **Contanos el destino:**
+2. **¿No tenés CV?** Entrá a **Crear CV** desde la cabecera o desde el aviso superior. El constructor te guía pregunta por pregunta, guarda un borrador solo en tu navegador y arma el CV sin subir archivos.
+3. **Subí tu CV:** arrastralo al área punteada o hacé clic para buscarlo (PDF o DOCX, máx. 4 MB).
+4. **Contanos el destino:**
    - Con oferta: pegá la descripción o una URL pública y tocá **Extraer**. Si el sitio bloquea la lectura, podés copiar y pegar el texto igual.
    - Sin oferta: elegí un rubro, después una empresa, multinacional u organismo (o escribí el nombre) y, si querés, el rol que te interesa y un mensaje breve. El catálogo es orientativo: no indica vacantes ni contactos de RR.HH.
-4. **Generá:** tocá **Adaptar mi CV** o **Generar CV para esta organización**.
-5. **Revisá y llevátelo:** copiá el texto o descargá el DOCX/PDF desde el panel derecho. En el modo espontáneo también podés editar y copiar la nota; tenés que enviarla vos por el canal oficial de la organización.
+5. **Generá:** tocá **Adaptar mi CV** o **Generar CV para esta organización**.
+6. **Revisá y llevátelo:** copiá el texto o descargá el DOCX/PDF desde el panel derecho. En el modo espontáneo también podés editar y copiar la nota; tenés que enviarla vos por el canal oficial de la organización.
 
 ## API
 
@@ -188,6 +192,7 @@ Todas las respuestas son JSON con `{ "status": "1", "data": ... }` cuando salen 
 | `POST` | `/api/job/extract` | `{ "url": "..." }` | Descripción de la oferta |
 | `POST` | `/api/cv/adapt` | `multipart/form-data`: `cvFile` + `jobDescription` | CV adaptado en JSON |
 | `POST` | `/api/cv/proactive` | `multipart/form-data`: `cvFile` + `sector` + `organization` + `organizationKind` + `desiredRole` + `note` | `{ cv, note }` para envío espontáneo |
+| `POST` | `/api/cv/build` | `{ "answers": {...} }` | `{ cv, usedAi }` armado desde el constructor |
 | `POST` | `/api/cv/export/docx` | `{ "cvData": {...} }` | Archivo DOCX |
 | `POST` | `/api/cv/export/pdf` | `{ "cvData": {...} }` | Archivo PDF |
 
@@ -207,7 +212,7 @@ curl -X POST http://localhost:3000/api/cv/adapt \
 
 | Código | Significado |
 |---|---|
-| `400` | Falta el archivo o el formato/tamaño no es válido. |
+| `400` | Falta el archivo, el formato/tamaño no es válido o las respuestas del constructor están incompletas. |
 | `422` | No se pudo leer la URL de la oferta. |
 | `429` | Superaste el límite por IP o el cupo diario. Incluye `Retry-After` cuando aplica. |
 | `502` | El proveedor de IA falló o devolvió una respuesta inválida. |

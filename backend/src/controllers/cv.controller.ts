@@ -6,6 +6,8 @@ import { cvGeneratorService } from '../services/cv-generator.service';
 import { isAdaptedCv } from '../utils/validate-cv';
 import { ProactiveContext } from '../interfaces/cv.interface';
 import { proactiveNoteService } from '../services/proactive-note.service';
+import { builderService } from '../services/builder.service';
+import { parseBuilderAnswers } from '../utils/validate-builder';
 
 // Los campos llegan como multipart: pueden repetirse y convertirse en arrays.
 // Solo aceptamos strings y recortamos su longitud antes de mandarlos al prompt.
@@ -122,6 +124,37 @@ export const cvCtrl = {
             res.status(status).json({
                 status: '0',
                 msg: message
+            });
+        }
+    },
+
+    buildCv: async (req: Request, res: Response): Promise<void> => {
+        const answers = parseBuilderAnswers((req.body as { answers?: unknown } | undefined)?.answers);
+
+        if (!answers) {
+            res.status(400).json({
+                status: '0',
+                msg: 'Completá tu nombre, el puesto objetivo, un email y un teléfono válidos.'
+            });
+            return;
+        }
+
+        try {
+            const result = await builderService.buildCv(answers);
+
+            res.json({
+                status: '1',
+                msg: result.usedAi
+                    ? 'CV creado y revisado con IA.'
+                    : 'CV creado. El pulido con IA no estaba disponible, pero podés descargarlo.',
+                data: result
+            });
+        } catch (_error) {
+            // No se loguea el body: contiene datos personales.
+            console.error('Error generando un CV desde cero.');
+            res.status(500).json({
+                status: '0',
+                msg: 'No se pudo generar el CV. Intentá nuevamente.'
             });
         }
     },

@@ -52,3 +52,38 @@
   background-color: var(--knicks-orange);
   box-shadow: 0 0 8px var(--knicks-orange);
 }
+
+.navbar-builder-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--knicks-orange);
+  text-decoration: none;
+  border: 1px solid rgba(245, 132, 38, 0.45);
+  border-radius: 999px;
+  padding: 0.35rem 0.8rem;
+  transition: all 0.15s ease;
+}
+
+.navbar-builder-link:hover {
+  background: rgba(245, 132, 38, 0.12);
+  border-color: var(--knicks-orange);
+  color: var(--knicks-orange-hover);
+}
+
+.navbar-builder-link:focus-visible {
+  outline: 2px solid var(--knicks-orange);
+  outline-offset: 3px;
+}
+
+@media (max-width: 575.98px) {
+  .navbar-builder-link span {
+    display: none;
+  }
+
+  .navbar-builder-link {
+    padding: 0.4rem 0.55rem;
+  }
+}
