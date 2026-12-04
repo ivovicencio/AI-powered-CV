@@ -38,6 +38,10 @@ jobs:
         working-directory: backend
         run: npm run test:rate-limit
 
+      - name: Smoke del constructor de CV
+        working-directory: backend
+        run: npm run test:builder
+
       - name: Tests del frontend
         working-directory: front-ai-cv
         run: npm test -- --watch=false
