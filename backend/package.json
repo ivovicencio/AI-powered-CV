@@ -14,7 +14,8 @@
     "test:job-extractor": "tsx scripts/smoke-job-extractor.ts",
     "test:cv-generator": "tsx scripts/smoke-cv-generator.ts",
     "test:ai-output": "tsx scripts/smoke-ai-output.ts",
-    "test:proactive": "tsx scripts/smoke-proactive.ts"
+    "test:proactive": "tsx scripts/smoke-proactive.ts",
+    "test:builder": "tsx scripts/smoke-builder.ts"
   },
   "dependencies": {
     "axios": "^1.7.7",

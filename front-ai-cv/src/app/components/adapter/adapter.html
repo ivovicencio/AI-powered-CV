@@ -37,6 +37,20 @@
     </div>
   }
 
+  <div class="builder-invite">
+    <div class="builder-invite-copy">
+      <i class="bi bi-magic" aria-hidden="true"></i>
+      <div>
+        <strong>¿Todavía no tenés CV?</strong>
+        <span>Creá uno desde cero, pregunta por pregunta. Sin cuenta y sin subir archivos.</span>
+      </div>
+    </div>
+    <a class="btn btn-outline-studio btn-sm" routerLink="/crear-cv">
+      Crear mi CV
+      <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+    </a>
+  </div>
+
   <div class="mode-switch" role="group" aria-label="Elegí cómo querés usar armadito">
     <button
       type="button"
@@ -619,7 +633,7 @@
               <!-- Perfil Profesional -->
               @if (adaptedCv()!.professionalSummary || isEditing()) {
                 <section class="cv-section">
-                  <h4 class="cv-section-title" contenteditable="false">Perfil Profesional</h4>
+                  <h4 class="cv-section-title" contenteditable="false">Perfil profesional</h4>
                   <p
                     class="cv-text"
                     appCvEditableField="professionalSummary"
@@ -636,7 +650,7 @@
               <!-- Habilidades clave -->
               @if (adaptedCv()!.keySkills.length) {
                 <section class="cv-section">
-                  <h4 class="cv-section-title" contenteditable="false">Habilidades clave</h4>
+                  <h4 class="cv-section-title" contenteditable="false">Habilidades</h4>
                   @for (group of adaptedCv()!.keySkills; track $index; let i = $index) {
                     <div class="cv-skill-row">
                       <strong
@@ -660,7 +674,7 @@
               <!-- Experiencia Profesional -->
               @if (adaptedCv()!.workExperience.length) {
                 <section class="cv-section">
-                  <h4 class="cv-section-title" contenteditable="false">Experiencia Profesional</h4>
+                  <h4 class="cv-section-title" contenteditable="false">Experiencia laboral</h4>
                   @for (exp of adaptedCv()!.workExperience; track $index; let i = $index) {
                     <div class="cv-item">
                       <div class="d-flex justify-content-between flex-wrap">
@@ -722,7 +736,7 @@
               <!-- Proyectos Académicos y Personales -->
               @if (adaptedCv()!.academicAndPersonalProjects.length) {
                 <section class="cv-section">
-                  <h4 class="cv-section-title" contenteditable="false">Proyectos Relevantes</h4>
+                  <h4 class="cv-section-title" contenteditable="false">Proyectos</h4>
                   @for (
                     proj of adaptedCv()!.academicAndPersonalProjects;
                     track $index;
@@ -797,7 +811,7 @@
               <!-- Formación Académica -->
               @if (adaptedCv()!.education.length) {
                 <section class="cv-section">
-                  <h4 class="cv-section-title" contenteditable="false">Formación Académica</h4>
+                  <h4 class="cv-section-title" contenteditable="false">Educación</h4>
                   @for (edu of adaptedCv()!.education; track $index; let i = $index) {
                     <div class="d-flex justify-content-between flex-wrap mb-1">
                       <div>
@@ -843,7 +857,7 @@
               <!-- Certificaciones y Cursos -->
               @if (adaptedCv()!.certificationsAndCourses?.length) {
                 <section class="cv-section">
-                  <h4 class="cv-section-title" contenteditable="false">Certificaciones y Cursos</h4>
+                  <h4 class="cv-section-title" contenteditable="false">Certificaciones</h4>
                   <ul class="cv-list">
                     @for (
                       cert of adaptedCv()!.certificationsAndCourses;

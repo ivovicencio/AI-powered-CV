@@ -1,0 +1,1158 @@
+<div class="builder-shell container py-4" [attr.aria-busy]="isGenerating() ? 'true' : null">
+  @if (errorMessage()) {
+    <div
+      class="alert-knicks alert-error mb-3 d-flex align-items-center justify-content-between"
+      role="alert"
+      aria-live="assertive"
+    >
+      <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+        <span>{{ errorMessage() }}</span>
+      </div>
+      <button
+        type="button"
+        class="btn-close btn-close-white btn-sm"
+        aria-label="Cerrar mensaje de error"
+        (click)="errorMessage.set(null)"
+      ></button>
+    </div>
+  }
+
+  @if (restoredDraft() && stage() !== 'review') {
+    <div
+      class="alert-knicks alert-info mb-3 d-flex align-items-center justify-content-between gap-2"
+      role="status"
+      aria-live="polite"
+    >
+      <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-clock-history" aria-hidden="true"></i>
+        <span>Recuperamos tu borrador guardado en este navegador.</span>
+      </div>
+      <button type="button" class="btn btn-outline-studio btn-sm" (click)="dismissRestored()">
+        Entendido
+      </button>
+    </div>
+  }
+
+  @if (stage() !== 'review') {
+    <div class="wizard-card">
+      <header class="wizard-header">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+          <span class="step-tag">
+            Paso {{ progress().index }} de 6 · {{ progress().title }}
+          </span>
+          <span class="progress-percent">{{ progress().percent }}%</span>
+        </div>
+        <div
+          class="progress-track"
+          role="progressbar"
+          aria-label="Progreso del constructor"
+          [attr.aria-valuenow]="progress().percent"
+          aria-valuemin="0"
+          aria-valuemax="100"
+        >
+          <span class="progress-fill" [style.width.%]="progress().percent"></span>
+        </div>
+      </header>
+
+      <div class="wizard-body">
+        @switch (stage()) {
+          <!-- Objetivo -->
+          @case ('goal') {
+            <div class="question-block">
+              <h1 class="question-title">¿Qué querés lograr con este CV?</h1>
+              <p class="question-help">
+                Con esta respuesta ordenamos el contenido y el tono. Podés cambiarla después.
+              </p>
+
+              <div class="option-grid">
+                @for (option of goalOptions; track option.value) {
+                  <button
+                    type="button"
+                    class="option-card"
+                    [class.selected]="draft().goal === option.value"
+                    [attr.aria-pressed]="draft().goal === option.value"
+                    (click)="setGoal(option.value)"
+                  >
+                    <i class="bi {{ option.icon }}" aria-hidden="true"></i>
+                    <span class="option-copy">
+                      <strong>{{ option.label }}</strong>
+                      <small>{{ option.hint }}</small>
+                    </span>
+                    @if (draft().goal === option.value) {
+                      <i class="bi bi-check-circle-fill option-check" aria-hidden="true"></i>
+                    }
+                  </button>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- Nivel de experiencia -->
+          @case ('level') {
+            <div class="question-block">
+              <h1 class="question-title">¿Cuánta experiencia laboral tenés?</h1>
+              <p class="question-help">
+                No hace falta experiencia formal. Las changas, proyectos y voluntariados también
+                cuentan.
+              </p>
+
+              <div class="option-grid option-grid-single">
+                @for (option of levelOptions; track option.value) {
+                  <button
+                    type="button"
+                    class="option-card"
+                    [class.selected]="draft().experienceLevel === option.value"
+                    [attr.aria-pressed]="draft().experienceLevel === option.value"
+                    (click)="setLevel(option.value)"
+                  >
+                    <span class="level-marker" aria-hidden="true"></span>
+                    <span class="option-copy">
+                      <strong>{{ option.label }}</strong>
+                      <small>{{ option.hint }}</small>
+                    </span>
+                    @if (draft().experienceLevel === option.value) {
+                      <i class="bi bi-check-circle-fill option-check" aria-hidden="true"></i>
+                    }
+                  </button>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- Datos y contacto -->
+          @case ('basics') {
+            <div class="question-block">
+              <h1 class="question-title">Tus datos de contacto</h1>
+              <p class="question-help">
+                Van en el encabezado del CV. No pedimos foto, edad, estado civil ni documentos.
+              </p>
+
+              <div class="row g-3">
+                <div class="col-12 col-md-6">
+                  <label class="field-label" for="builder-name">Nombre y apellido *</label>
+                  <input
+                    id="builder-name"
+                    type="text"
+                    class="form-control studio-input"
+                    maxlength="120"
+                    autocomplete="name"
+                    placeholder="Ej.: Alex Ejemplo"
+                    [ngModel]="draft().fullName"
+                    (ngModelChange)="updateDraft({ fullName: $event })"
+                  />
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <label class="field-label" for="builder-role">Puesto al que apuntás *</label>
+                  <input
+                    id="builder-role"
+                    type="text"
+                    class="form-control studio-input"
+                    maxlength="120"
+                    placeholder="Ej.: Analista de datos, vendedor, administrativo"
+                    [ngModel]="draft().targetRole"
+                    (ngModelChange)="updateDraft({ targetRole: $event })"
+                  />
+                  <button type="button" class="link-button" (click)="skipTargetRole()">
+                    Todavía no lo sé
+                  </button>
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <label class="field-label" for="builder-email">Email *</label>
+                  <input
+                    id="builder-email"
+                    type="email"
+                    class="form-control studio-input"
+                    maxlength="160"
+                    autocomplete="email"
+                    placeholder="nombre@correo.com"
+                    [ngModel]="draft().email"
+                    (ngModelChange)="updateDraft({ email: $event })"
+                  />
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <label class="field-label" for="builder-phone">Teléfono *</label>
+                  <input
+                    id="builder-phone"
+                    type="tel"
+                    class="form-control studio-input"
+                    maxlength="40"
+                    autocomplete="tel"
+                    placeholder="Ej.: +54 299 555 0101"
+                    [ngModel]="draft().phone"
+                    (ngModelChange)="updateDraft({ phone: $event })"
+                  />
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <label class="field-label" for="builder-location">Ciudad y país *</label>
+                  <input
+                    id="builder-location"
+                    type="text"
+                    class="form-control studio-input"
+                    maxlength="120"
+                    autocomplete="address-level2"
+                    placeholder="Ej.: Neuquén, Argentina"
+                    [ngModel]="draft().location"
+                    (ngModelChange)="updateDraft({ location: $event })"
+                  />
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <label class="field-label" for="builder-linkedin">
+                    LinkedIn <span class="optional-label">(opcional)</span>
+                  </label>
+                  <input
+                    id="builder-linkedin"
+                    type="url"
+                    class="form-control studio-input"
+                    maxlength="300"
+                    placeholder="https://www.linkedin.com/in/tu-perfil"
+                    [ngModel]="draft().linkedin"
+                    (ngModelChange)="updateDraft({ linkedin: $event })"
+                  />
+                </div>
+
+                <div class="col-12">
+                  <label class="field-label" for="builder-portfolio">
+                    Portafolio o sitio web <span class="optional-label">(opcional)</span>
+                  </label>
+                  <input
+                    id="builder-portfolio"
+                    type="url"
+                    class="form-control studio-input"
+                    maxlength="300"
+                    placeholder="https://tu-portafolio.com"
+                    [ngModel]="draft().portfolio"
+                    (ngModelChange)="updateDraft({ portfolio: $event })"
+                  />
+                </div>
+              </div>
+
+              <p class="privacy-note">
+                <i class="bi bi-shield-check" aria-hidden="true"></i>
+                Tus datos se usan solo para armar el CV y no se guardan en un servidor.
+              </p>
+            </div>
+          }
+
+          <!-- Lista de experiencias -->
+          @case ('experience-list') {
+            <div class="question-block">
+              <h1 class="question-title">
+                @if (draft().experienceLevel === 'none' || draft().experienceLevel === 'informal') {
+                  Proyectos, changas y experiencias
+                } @else {
+                  Tu experiencia laboral
+                }
+              </h1>
+              <p class="question-help">
+                Agregá cada trabajo, proyecto o voluntariado por separado. Después vas a poder
+                contarnos qué hiciste.
+              </p>
+
+              @if (draft().experiences.length === 0) {
+                <div class="empty-step">
+                  <i class="bi bi-collection" aria-hidden="true"></i>
+                  <p class="mb-1 fw-medium">Todavía no agregaste nada</p>
+                  <p class="text-secondary small mb-0">
+                    Podés empezar por un trabajo, una changa, un proyecto de estudio o algo que
+                    hiciste por tu cuenta.
+                  </p>
+                </div>
+              } @else {
+                <ul class="entry-list">
+                  @for (item of draft().experiences; track $index; let i = $index) {
+                    <li class="entry-item">
+                      <div class="entry-copy">
+                        <strong>{{ item.role }}</strong>
+                        <span>{{ item.organization }}</span>
+                        <small>
+                          {{ item.startMonth }} ·
+                          @if (item.current || !item.endMonth) {
+                            Actualidad
+                          } @else {
+                            {{ item.endMonth }}
+                          }
+                        </small>
+                      </div>
+                      <div class="entry-actions">
+                        <button
+                          type="button"
+                          class="btn btn-outline-studio btn-sm"
+                          (click)="editExperience(i)"
+                        >
+                          <i class="bi bi-pencil" aria-hidden="true"></i>
+                          Editar
+                        </button>
+                        <button
+                          type="button"
+                          class="btn-icon-danger"
+                          [attr.aria-label]="'Eliminar ' + item.role"
+                          (click)="removeExperience(i)"
+                        >
+                          <i class="bi bi-trash3" aria-hidden="true"></i>
+                        </button>
+                      </div>
+                    </li>
+                  }
+                </ul>
+              }
+
+              <button type="button" class="add-entry" (click)="startNewExperience()">
+                <i class="bi bi-plus-circle" aria-hidden="true"></i>
+                Agregar experiencia o proyecto
+              </button>
+            </div>
+          }
+
+          <!-- Detalle de experiencia -->
+          @case ('experience-details') {
+            <div class="question-block">
+              <h1 class="question-title">Contanos qué hiciste</h1>
+              <p class="question-help">
+                Primero lo básico. En el siguiente paso vas a describir tareas y resultados.
+              </p>
+
+              <div class="mb-3">
+                <span class="field-label">Tipo</span>
+                <div class="chip-row">
+                  @for (kind of availableExperienceKinds(); track kind.value) {
+                    <button
+                      type="button"
+                      class="choice-chip"
+                      [class.selected]="experienceForm().kind === kind.value"
+                      [attr.aria-pressed]="experienceForm().kind === kind.value"
+                      (click)="updateExperienceForm({ kind: kind.value })"
+                    >
+                      <i class="bi {{ kind.icon }}" aria-hidden="true"></i>
+                      {{ kind.label }}
+                    </button>
+                  }
+                </div>
+              </div>
+
+              <div class="row g-3">
+                <div class="col-12 col-md-6">
+                  <label class="field-label" for="exp-role">Puesto o nombre del proyecto *</label>
+                  <input
+                    id="exp-role"
+                    type="text"
+                    class="form-control studio-input"
+                    maxlength="120"
+                    placeholder="Ej.: Asistente administrativo"
+                    [ngModel]="experienceForm().role"
+                    (ngModelChange)="updateExperienceForm({ role: $event })"
+                  />
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <label class="field-label" for="exp-org">Empresa, institución o destinatario *</label>
+                  <input
+                    id="exp-org"
+                    type="text"
+                    class="form-control studio-input"
+                    maxlength="120"
+                    placeholder="Ej.: Cooperativa Ejemplo"
+                    [ngModel]="experienceForm().organization"
+                    (ngModelChange)="updateExperienceForm({ organization: $event })"
+                  />
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <label class="field-label" for="exp-location">
+                    Lugar <span class="optional-label">(opcional)</span>
+                  </label>
+                  <input
+                    id="exp-location"
+                    type="text"
+                    class="form-control studio-input"
+                    maxlength="120"
+                    placeholder="Ej.: Neuquén"
+                    [ngModel]="experienceForm().location"
+                    (ngModelChange)="updateExperienceForm({ location: $event })"
+                  />
+                </div>
+
+                <div class="col-6 col-md-3">
+                  <label class="field-label" for="exp-start">Desde *</label>
+                  <input
+                    id="exp-start"
+                    type="month"
+                    class="form-control studio-input"
+                    [ngModel]="experienceForm().startMonth"
+                    (ngModelChange)="updateExperienceForm({ startMonth: $event })"
+                  />
+                </div>
+
+                <div class="col-6 col-md-3">
+                  <label class="field-label" for="exp-end">Hasta</label>
+                  <input
+                    id="exp-end"
+                    type="month"
+                    class="form-control studio-input"
+                    [disabled]="experienceForm().current"
+                    [ngModel]="experienceForm().endMonth"
+                    (ngModelChange)="updateExperienceForm({ endMonth: $event })"
+                  />
+                </div>
+              </div>
+
+              <label class="checkbox-line">
+                <input
+                  type="checkbox"
+                  [ngModel]="experienceForm().current"
+                  (ngModelChange)="updateExperienceForm({ current: $event, endMonth: $event ? '' : experienceForm().endMonth })"
+                />
+                Sigo en este puesto o proyecto
+              </label>
+            </div>
+          }
+
+          <!-- Contenido de experiencia -->
+          @case ('experience-content') {
+            <div class="question-block">
+              <h1 class="question-title">Tareas y resultados</h1>
+              <p class="question-help">
+                Escribí una idea por línea. No hace falta que quede perfecto: después lo ordenamos.
+              </p>
+
+              <div class="mb-3">
+                <label class="field-label" for="exp-tasks">¿Qué hacías? *</label>
+                <textarea
+                  id="exp-tasks"
+                  rows="4"
+                  class="form-control studio-input"
+                  maxlength="2000"
+                  placeholder="Ej.: Atención al público en mostrador&#10;Control de stock y reposición"
+                  [ngModel]="experienceForm().tasksText"
+                  (ngModelChange)="updateExperienceForm({ tasksText: $event })"
+                ></textarea>
+                <p class="field-help">Una tarea por línea. Hasta 12.</p>
+              </div>
+
+              <div class="mb-3">
+                <label class="field-label" for="exp-achievements">
+                  Logros o resultados <span class="optional-label">(opcional)</span>
+                </label>
+                <textarea
+                  id="exp-achievements"
+                  rows="3"
+                  class="form-control studio-input"
+                  maxlength="2000"
+                  placeholder="Ej.: Reduje el tiempo de cierre de caja de 40 a 25 minutos&#10;Capacité a dos personas nuevas"
+                  [ngModel]="experienceForm().achievementsText"
+                  (ngModelChange)="updateExperienceForm({ achievementsText: $event })"
+                ></textarea>
+                <p class="field-help">
+                  Si no tenés números, contá qué cambió gracias a tu trabajo. No inventes datos.
+                </p>
+              </div>
+
+              <div>
+                <label class="field-label" for="exp-tools">
+                  Herramientas o métodos <span class="optional-label">(opcional)</span>
+                </label>
+                <input
+                  id="exp-tools"
+                  type="text"
+                  class="form-control studio-input"
+                  maxlength="600"
+                  placeholder="Ej.: Excel, Tango, atención al cliente"
+                  [ngModel]="experienceForm().toolsText"
+                  (ngModelChange)="updateExperienceForm({ toolsText: $event })"
+                />
+                <p class="field-help">Separalas con comas.</p>
+              </div>
+            </div>
+          }
+
+          <!-- Lista de educación -->
+          @case ('education-list') {
+            <div class="question-block">
+              <h1 class="question-title">Tu formación</h1>
+              <p class="question-help">
+                Incluí estudios terminados, en curso o incompletos. También cursos cortos.
+              </p>
+
+              @if (draft().education.length === 0) {
+                <div class="empty-step">
+                  <i class="bi bi-mortarboard" aria-hidden="true"></i>
+                  <p class="mb-1 fw-medium">Todavía no agregaste formación</p>
+                  <p class="text-secondary small mb-0">
+                    Si no tenés estudios formales, podés continuar: tus proyectos y habilidades
+                    también muestran lo que sabés hacer.
+                  </p>
+                </div>
+              } @else {
+                <ul class="entry-list">
+                  @for (item of draft().education; track $index; let i = $index) {
+                    <li class="entry-item">
+                      <div class="entry-copy">
+                        <strong>{{ item.degree }}</strong>
+                        <span>{{ item.institution }}</span>
+                        <small>
+                          {{ item.startYear }} ·
+                          @if (item.status === 'in-progress') {
+                            En curso
+                          } @else if (item.endYear) {
+                            {{ item.endYear }}
+                          } @else {
+                            Sin año de fin
+                          }
+                        </small>
+                      </div>
+                      <div class="entry-actions">
+                        <button
+                          type="button"
+                          class="btn btn-outline-studio btn-sm"
+                          (click)="editEducation(i)"
+                        >
+                          <i class="bi bi-pencil" aria-hidden="true"></i>
+                          Editar
+                        </button>
+                        <button
+                          type="button"
+                          class="btn-icon-danger"
+                          [attr.aria-label]="'Eliminar ' + item.degree"
+                          (click)="removeEducation(i)"
+                        >
+                          <i class="bi bi-trash3" aria-hidden="true"></i>
+                        </button>
+                      </div>
+                    </li>
+                  }
+                </ul>
+              }
+
+              <button type="button" class="add-entry" (click)="startNewEducation()">
+                <i class="bi bi-plus-circle" aria-hidden="true"></i>
+                Agregar formación
+              </button>
+            </div>
+          }
+
+          <!-- Detalle de educación -->
+          @case ('education-details') {
+            <div class="question-block">
+              <h1 class="question-title">Detalle de tu formación</h1>
+              <p class="question-help">Completá lo que recuerdes. Podés dejarlo incompleto.</p>
+
+              <div class="row g-3">
+                <div class="col-12 col-md-4">
+                  <label class="field-label" for="edu-level">Nivel</label>
+                  <select
+                    id="edu-level"
+                    class="form-select studio-input"
+                    [ngModel]="educationForm().level"
+                    (ngModelChange)="updateEducationForm({ level: $event })"
+                  >
+                    @for (level of educationLevels; track level) {
+                      <option [value]="level">{{ level }}</option>
+                    }
+                  </select>
+                </div>
+
+                <div class="col-12 col-md-8">
+                  <label class="field-label" for="edu-degree">Título o carrera *</label>
+                  <input
+                    id="edu-degree"
+                    type="text"
+                    class="form-control studio-input"
+                    maxlength="160"
+                    placeholder="Ej.: Licenciatura en Administración"
+                    [ngModel]="educationForm().degree"
+                    (ngModelChange)="updateEducationForm({ degree: $event })"
+                  />
+                </div>
+
+                <div class="col-12">
+                  <label class="field-label" for="edu-institution">Institución *</label>
+                  <input
+                    id="edu-institution"
+                    type="text"
+                    class="form-control studio-input"
+                    maxlength="160"
+                    placeholder="Ej.: Universidad Nacional del Comahue"
+                    [ngModel]="educationForm().institution"
+                    (ngModelChange)="updateEducationForm({ institution: $event })"
+                  />
+                </div>
+
+                <div class="col-6 col-md-3">
+                  <label class="field-label" for="edu-start">Año de inicio *</label>
+                  <input
+                    id="edu-start"
+                    type="text"
+                    inputmode="numeric"
+                    pattern="[0-9]*"
+                    maxlength="4"
+                    class="form-control studio-input"
+                    placeholder="2021"
+                    [ngModel]="educationForm().startYear"
+                    (ngModelChange)="updateEducationForm({ startYear: $event })"
+                  />
+                </div>
+
+                <div class="col-6 col-md-3">
+                  <label class="field-label" for="edu-end">Año de fin</label>
+                  <input
+                    id="edu-end"
+                    type="text"
+                    inputmode="numeric"
+                    pattern="[0-9]*"
+                    maxlength="4"
+                    class="form-control studio-input"
+                    placeholder="2025"
+                    [disabled]="educationForm().status === 'in-progress'"
+                    [ngModel]="educationForm().endYear"
+                    (ngModelChange)="updateEducationForm({ endYear: $event })"
+                  />
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <label class="field-label" for="edu-status">Estado</label>
+                  <select
+                    id="edu-status"
+                    class="form-select studio-input"
+                    [ngModel]="educationForm().status"
+                    (ngModelChange)="updateEducationForm({ status: $event, endYear: $event === 'in-progress' ? '' : educationForm().endYear })"
+                  >
+                    @for (status of educationStatusOptions; track status.value) {
+                      <option [value]="status.value">{{ status.label }}</option>
+                    }
+                  </select>
+                </div>
+              </div>
+            </div>
+          }
+
+          <!-- Cursos -->
+          @case ('courses') {
+            <div class="question-block">
+              <h1 class="question-title">Cursos y certificaciones</h1>
+              <p class="question-help">
+                Sumá capacitaciones cortas, certificados o cursos que aporten a tu perfil.
+              </p>
+
+              <label class="field-label" for="builder-courses">
+                Un curso o certificación por línea <span class="optional-label">(opcional)</span>
+              </label>
+              <textarea
+                id="builder-courses"
+                rows="5"
+                class="form-control studio-input"
+                maxlength="3000"
+                placeholder="Ej.: Excel intermedio - Coursera, 2024&#10;Introducción a SQL - DataCamp, 2023"
+                [ngModel]="draft().coursesText"
+                (ngModelChange)="updateDraft({ coursesText: $event })"
+              ></textarea>
+              <p class="field-help">Si no tenés, podés continuar sin completar este paso.</p>
+            </div>
+          }
+
+          <!-- Habilidades -->
+          @case ('skills') {
+            <div class="question-block">
+              <h1 class="question-title">Tus habilidades</h1>
+              <p class="question-help">
+                Elegí las que realmente tenés. Mezclá habilidades técnicas y blandas.
+              </p>
+
+              @if (draft().skills.length) {
+                <div class="selected-skills" aria-label="Habilidades elegidas">
+                  @for (skill of draft().skills; track skill) {
+                    <button
+                      type="button"
+                      class="skill-chip selected"
+                      [attr.aria-label]="'Quitar ' + skill"
+                      (click)="removeSkill(skill)"
+                    >
+                      {{ skill }}
+                      <i class="bi bi-x-lg" aria-hidden="true"></i>
+                    </button>
+                  }
+                </div>
+              }
+
+              <div class="custom-skill-row">
+                <label class="visually-hidden" for="custom-skill">Agregar una habilidad</label>
+                <input
+                  id="custom-skill"
+                  type="text"
+                  class="form-control studio-input"
+                  maxlength="80"
+                  placeholder="Escribí una habilidad y presioná Enter"
+                  [ngModel]="customSkill()"
+                  (ngModelChange)="customSkill.set($event)"
+                  (keydown.enter)="$event.preventDefault(); addCustomSkill()"
+                />
+                <button type="button" class="btn btn-cobalt" (click)="addCustomSkill()">
+                  Agregar
+                </button>
+              </div>
+
+              <p class="field-label mt-4">Sugerencias</p>
+              <div class="skill-suggestions">
+                @for (skill of suggestedSkills(); track skill) {
+                  <button type="button" class="skill-chip" (click)="toggleSkill(skill)">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                    {{ skill }}
+                  </button>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- Idiomas -->
+          @case ('languages') {
+            <div class="question-block">
+              <h1 class="question-title">Idiomas</h1>
+              <p class="question-help">
+                Indicá los idiomas que usás para trabajar y tu nivel real.
+              </p>
+
+              @if (draft().languages.length === 0) {
+                <div class="empty-step">
+                  <i class="bi bi-translate" aria-hidden="true"></i>
+                  <p class="mb-1 fw-medium">Sin idiomas agregados</p>
+                  <p class="text-secondary small mb-0">
+                    Si solo hablás español, podés continuar: no es obligatorio agregar idiomas.
+                  </p>
+                </div>
+              } @else {
+                <div class="language-list">
+                  @for (language of draft().languages; track $index; let i = $index) {
+                    <div class="language-row">
+                      <input
+                        type="text"
+                        class="form-control studio-input"
+                        maxlength="60"
+                        placeholder="Idioma"
+                        [attr.aria-label]="'Idioma ' + (i + 1)"
+                        [ngModel]="language.name"
+                        (ngModelChange)="updateLanguage(i, 'name', $event)"
+                      />
+                      <select
+                        class="form-select studio-input"
+                        [attr.aria-label]="'Nivel de ' + (language.name || 'idioma')"
+                        [ngModel]="language.level"
+                        (ngModelChange)="updateLanguage(i, 'level', $event)"
+                      >
+                        @for (level of languageLevels; track level) {
+                          <option [value]="level">{{ level }}</option>
+                        }
+                      </select>
+                      <button
+                        type="button"
+                        class="btn-icon-danger"
+                        [attr.aria-label]="'Quitar ' + (language.name || 'idioma')"
+                        (click)="removeLanguage(i)"
+                      >
+                        <i class="bi bi-trash3" aria-hidden="true"></i>
+                      </button>
+                    </div>
+                  }
+                </div>
+              }
+
+              <button type="button" class="add-entry" (click)="addLanguage()">
+                <i class="bi bi-plus-circle" aria-hidden="true"></i>
+                Agregar idioma
+              </button>
+            </div>
+          }
+
+          <!-- Resumen final -->
+          @case ('highlight') {
+            <div class="question-block">
+              <h1 class="question-title">¿Algo más que quieras destacar?</h1>
+              <p class="question-help">
+                Contanos en tus palabras qué te hace buena persona para el puesto. Lo vamos a
+                ordenar sin inventar nada.
+              </p>
+
+              <label class="field-label" for="builder-highlight">
+                Tu mensaje <span class="optional-label">(opcional)</span>
+              </label>
+              <textarea
+                id="builder-highlight"
+                rows="4"
+                class="form-control studio-input"
+                maxlength="1000"
+                placeholder="Ej.: Busco mi primer trabajo en atención al cliente. Tengo experiencia en ventas informales y manejo de caja."
+                [ngModel]="draft().highlight"
+                (ngModelChange)="updateDraft({ highlight: $event })"
+              ></textarea>
+
+              <div class="advanced-block">
+                <label class="field-label" for="builder-job">
+                  ¿Tenés una oferta? Pegala acá <span class="optional-label">(opcional)</span>
+                </label>
+                <textarea
+                  id="builder-job"
+                  rows="5"
+                  class="form-control studio-input"
+                  maxlength="8000"
+                  placeholder="Pegá la descripción del puesto para ajustar palabras clave sin inventar experiencia."
+                  [ngModel]="draft().jobDescription"
+                  (ngModelChange)="updateDraft({ jobDescription: $event })"
+                ></textarea>
+                <p class="field-help">
+                  Usamos la oferta solo para ordenar y elegir mejor las palabras. No agregamos
+                  requisitos que no cumplas.
+                </p>
+              </div>
+
+              <p class="privacy-note">
+                <i class="bi bi-stars" aria-hidden="true"></i>
+                Al continuar, armamos el CV con tus respuestas y la IA revisa solo el resumen y los
+                logros. Si la IA falla, igual vas a poder descargar tu CV.
+              </p>
+            </div>
+          }
+        }
+      </div>
+
+      <footer class="wizard-footer">
+        @if (stage() !== 'goal') {
+          <button type="button" class="btn btn-outline-studio" (click)="back()">
+            <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
+            Volver
+          </button>
+        } @else {
+          <span></span>
+        }
+
+        @switch (stage()) {
+          @case ('experience-details') {
+            <button type="button" class="btn btn-knicks-primary" (click)="saveExperienceDetails()">
+              Guardar y continuar
+              <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+            </button>
+          }
+          @case ('experience-content') {
+            <button type="button" class="btn btn-knicks-primary" (click)="saveExperience()">
+              Guardar experiencia
+              <i class="bi bi-check2 ms-1" aria-hidden="true"></i>
+            </button>
+          }
+          @case ('education-details') {
+            <button type="button" class="btn btn-knicks-primary" (click)="saveEducation()">
+              Guardar formación
+              <i class="bi bi-check2 ms-1" aria-hidden="true"></i>
+            </button>
+          }
+          @default {
+            <button
+              type="button"
+              class="btn btn-knicks-primary"
+              [disabled]="isGenerating()"
+              [attr.aria-busy]="isGenerating() ? 'true' : null"
+              (click)="primaryAction()"
+            >
+              @if (isGenerating()) {
+                <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                Preparando tu CV...
+              } @else {
+                {{ primaryLabel() }}
+                <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+              }
+            </button>
+          }
+        }
+      </footer>
+    </div>
+  } @else {
+    <!-- Revisión final -->
+    <div class="row g-4">
+      <div class="col-12 col-xl-8">
+        <div class="wizard-card h-100">
+          <header class="review-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div>
+              <span class="step-tag">Listo · Revisá y descargá</span>
+              <h1 class="review-title">Tu CV está armado</h1>
+              <p class="review-subtitle mb-0">
+                @if (usedAi()) {
+                  La IA revisó el resumen y los logros. Verificá que todo sea correcto antes de
+                  enviarlo.
+                } @else {
+                  El pulido con IA no estaba disponible, pero tu CV está completo y listo para
+                  descargar.
+                }
+              </p>
+            </div>
+
+            <div class="cv-actions d-flex flex-wrap gap-2">
+              <button
+                type="button"
+                class="btn btn-cobalt btn-sm"
+                aria-label="Descargar CV en formato DOCX"
+                [disabled]="isExportingDocx()"
+                (click)="downloadDocx()"
+              >
+                @if (isExportingDocx()) {
+                  <span class="spinner-border spinner-border-sm me-1"></span>
+                } @else {
+                  <i class="bi bi-file-earmark-word me-1" aria-hidden="true"></i>
+                }
+                DOCX
+              </button>
+
+              <button
+                type="button"
+                class="btn btn-knicks-primary btn-sm"
+                aria-label="Descargar CV en formato PDF"
+                [disabled]="isExportingPdf()"
+                (click)="downloadPdf()"
+              >
+                @if (isExportingPdf()) {
+                  <span class="spinner-border spinner-border-sm me-1"></span>
+                } @else {
+                  <i class="bi bi-file-earmark-pdf me-1" aria-hidden="true"></i>
+                }
+                PDF
+              </button>
+            </div>
+          </header>
+
+          <div class="review-guidance" role="note">
+            <i class="bi bi-shield-check" aria-hidden="true"></i>
+            armadito no guarda tu CV ni tus respuestas en el servidor. El borrador queda solo en este
+            navegador hasta que lo borres.
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-12 col-md-6">
+              <label class="field-label" for="review-summary">
+                Resumen profesional (editable)
+              </label>
+              <textarea
+                id="review-summary"
+                rows="6"
+                class="form-control studio-input"
+                maxlength="1200"
+                [ngModel]="adaptedCv()!.professionalSummary"
+                (ngModelChange)="updateSummary($event)"
+              ></textarea>
+            </div>
+            <div class="col-12 col-md-6">
+              <span class="field-label">Secciones incluidas</span>
+              <ul class="section-list">
+                <li><i class="bi bi-check2" aria-hidden="true"></i> Datos de contacto</li>
+                <li>
+                  <i class="bi bi-check2" aria-hidden="true"></i>
+                  Experiencia laboral
+                  @if (adaptedCv()!.workExperience.length) {
+                    ({{ adaptedCv()!.workExperience.length }})
+                  }
+                </li>
+                <li>
+                  <i class="bi bi-check2" aria-hidden="true"></i>
+                  Proyectos
+                  @if (adaptedCv()!.academicAndPersonalProjects.length) {
+                    ({{ adaptedCv()!.academicAndPersonalProjects.length }})
+                  }
+                </li>
+                <li><i class="bi bi-check2" aria-hidden="true"></i> Educación</li>
+                <li><i class="bi bi-check2" aria-hidden="true"></i> Habilidades</li>
+                <li><i class="bi bi-check2" aria-hidden="true"></i> Idiomas y cursos</li>
+              </ul>
+
+              <button
+                type="button"
+                class="btn btn-outline-studio btn-sm mt-2"
+                (click)="editSection('basics')"
+              >
+                <i class="bi bi-pencil me-1" aria-hidden="true"></i>
+                Editar mis respuestas
+              </button>
+            </div>
+          </div>
+
+          <div class="cv-paper-wrapper">
+            <article class="cv-document">
+              <header class="cv-doc-header text-center">
+                <h2 class="cv-name">{{ adaptedCv()!.personalInfo.fullName }}</h2>
+                <div class="cv-target-role">
+                  {{ adaptedCv()!.personalInfo.targetRoleTitle }}
+                </div>
+                <div class="cv-contacts">
+                  @for (part of contactParts(adaptedCv()!); track $index) {
+                    @if ($index > 0) {
+                      <span aria-hidden="true">•</span>
+                    }
+                    <span>{{ part }}</span>
+                  }
+                </div>
+              </header>
+
+              @if (adaptedCv()!.professionalSummary) {
+                <section class="cv-section">
+                  <h3 class="cv-section-title">Perfil profesional</h3>
+                  <p class="cv-text">{{ adaptedCv()!.professionalSummary }}</p>
+                </section>
+              }
+
+              @if (adaptedCv()!.workExperience.length) {
+                <section class="cv-section">
+                  <h3 class="cv-section-title">Experiencia laboral</h3>
+                  @for (exp of adaptedCv()!.workExperience; track $index) {
+                    <div class="cv-item">
+                      <div class="d-flex justify-content-between flex-wrap gap-2">
+                        <strong>{{ exp.role }} — {{ exp.company }}</strong>
+                        <span class="cv-period">{{ exp.period }}</span>
+                      </div>
+                      @if (exp.location) {
+                        <div class="cv-period">{{ exp.location }}</div>
+                      }
+                      <ul class="cv-list">
+                        @for (achievement of exp.achievements; track $index) {
+                          <li>{{ achievement }}</li>
+                        }
+                      </ul>
+                    </div>
+                  }
+                </section>
+              }
+
+              @if (adaptedCv()!.academicAndPersonalProjects.length) {
+                <section class="cv-section">
+                  <h3 class="cv-section-title">Proyectos</h3>
+                  @for (project of adaptedCv()!.academicAndPersonalProjects; track $index) {
+                    <div class="cv-item">
+                      <div class="d-flex justify-content-between flex-wrap gap-2">
+                        <strong>
+                          {{ project.name }}
+                          <span class="proj-type-tag">[{{ project.type }}]</span>
+                        </strong>
+                        @if (project.toolsAndMethods.length) {
+                          <span class="cv-tools-methods">
+                            {{ project.toolsAndMethods.join(', ') }}
+                          </span>
+                        }
+                      </div>
+                      @if (project.description) {
+                        <p class="cv-text mb-1">{{ project.description }}</p>
+                      }
+                      <ul class="cv-list">
+                        @for (highlight of project.highlights; track $index) {
+                          <li>{{ highlight }}</li>
+                        }
+                      </ul>
+                    </div>
+                  }
+                </section>
+              }
+
+              @if (adaptedCv()!.education.length) {
+                <section class="cv-section">
+                  <h3 class="cv-section-title">Educación</h3>
+                  @for (education of adaptedCv()!.education; track $index) {
+                    <div class="cv-item d-flex justify-content-between flex-wrap gap-2">
+                      <strong>{{ education.degree }} — {{ education.institution }}</strong>
+                      <span class="cv-period">
+                        {{ education.period }}
+                        @if (education.status) {
+                          ({{ education.status }})
+                        }
+                      </span>
+                    </div>
+                  }
+                </section>
+              }
+
+              @if (adaptedCv()!.keySkills.length) {
+                <section class="cv-section">
+                  <h3 class="cv-section-title">Habilidades</h3>
+                  @for (group of adaptedCv()!.keySkills; track $index) {
+                    <div class="cv-skill-row">
+                      <strong>{{ group.category }}:</strong> {{ group.skills.join(', ') }}
+                    </div>
+                  }
+                </section>
+              }
+
+              @if (adaptedCv()!.certificationsAndCourses?.length) {
+                <section class="cv-section">
+                  <h3 class="cv-section-title">Certificaciones</h3>
+                  <ul class="cv-list">
+                    @for (course of adaptedCv()!.certificationsAndCourses; track $index) {
+                      <li>{{ course }}</li>
+                    }
+                  </ul>
+                </section>
+              }
+
+              @if (adaptedCv()!.languages?.length) {
+                <section class="cv-section">
+                  <h3 class="cv-section-title">Idiomas</h3>
+                  <p class="cv-text mb-0">{{ adaptedCv()!.languages!.join(' · ') }}</p>
+                </section>
+              }
+            </article>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-xl-4">
+        <div class="wizard-card mb-3">
+          <span class="step-tag">Chequeo ATS</span>
+          <h2 class="panel-title mb-2">Compatibilidad</h2>
+          <p class="text-secondary small mb-3">
+            {{ completedChecks() }} de {{ atsChecks().length }} puntos listos. Un CV de una columna,
+            con texto real y secciones estándar se lee mejor.
+          </p>
+
+          <ul class="check-list">
+            @for (check of atsChecks(); track check.label) {
+              <li [class.is-ok]="check.ok" [class.is-warn]="!check.ok">
+                <i
+                  class="bi"
+                  [class.bi-check-circle-fill]="check.ok"
+                  [class.bi-exclamation-circle]="!check.ok"
+                  aria-hidden="true"
+                ></i>
+                <span>{{ check.label }}</span>
+              </li>
+            }
+          </ul>
+
+          @if (keywordCoverage(); as coverage) {
+            <div class="keyword-box">
+              <strong>
+                Coincidencia con la oferta: {{ coverage.matched }} de {{ coverage.total }}
+              </strong>
+              <p class="mb-1">
+                Palabras de tu perfil que aparecen en la oferta. No agregamos las que no tenés.
+              </p>
+              @if (coverage.matchedSkills.length) {
+                <div class="skill-suggestions">
+                  @for (skill of coverage.matchedSkills; track skill) {
+                    <span class="skill-chip matched">{{ skill }}</span>
+                  }
+                </div>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="wizard-card">
+          <span class="step-tag">Privacidad</span>
+          <h2 class="panel-title mb-2">Sin cuenta y sin base de datos</h2>
+          <p class="text-secondary small">
+            No guardamos tu CV ni tus archivos. El borrador queda en este navegador para que puedas
+            retomarlo, y podés borrarlo cuando quieras.
+          </p>
+          <button type="button" class="btn btn-outline-studio btn-sm" (click)="resetAll()">
+            <i class="bi bi-trash3 me-1" aria-hidden="true"></i>
+            Borrar borrador y empezar de nuevo
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

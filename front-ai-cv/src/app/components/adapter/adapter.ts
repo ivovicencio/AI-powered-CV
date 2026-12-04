@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { CvService } from '../../services/cv.service';
 import { AdaptedCv, ProactiveContext } from '../../interfaces/cv.interface';
 import {
@@ -15,7 +16,7 @@ type ApplicationMode = 'offer' | 'proactive';
 @Component({
   selector: 'app-adapter',
   standalone: true,
-  imports: [CommonModule, FormsModule, CvEditableFieldDirective],
+  imports: [CommonModule, FormsModule, RouterLink, CvEditableFieldDirective],
   templateUrl: './adapter.html',
   styleUrl: './adapter.css',
 })

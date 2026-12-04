@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { Subject } from 'rxjs';
 import { vi } from 'vitest';
 import { CvService } from '../../services/cv.service';
@@ -59,7 +60,7 @@ describe('Adapter', () => {
     vi.clearAllMocks();
     await TestBed.configureTestingModule({
       imports: [Adapter],
-      providers: [{ provide: CvService, useValue: cvService }],
+      providers: [{ provide: CvService, useValue: cvService }, provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Adapter);
@@ -77,6 +78,8 @@ describe('Adapter', () => {
 
     expect(text).toContain('Tu CV y la oferta');
     expect(text).toContain('Tu CV para esta oferta');
+    expect(text).toContain('¿Todavía no tenés CV?');
+    expect(text).toContain('Crear mi CV');
     expect(text).not.toContain('OUTPUT ATS');
     expect(text).not.toContain('INPUT');
   });

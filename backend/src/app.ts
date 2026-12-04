@@ -28,9 +28,16 @@ app.use(cors({ origin: process.env.CORS_ORIGIN || true }));
 // recursos (extracción, IA, exportación) pasa por límite por IP.
 const protectedPaths = ['/cv', '/api/cv', '/job', '/api/job'];
 app.use(protectedPaths, rateLimiter);
-// Ambas generaciones consumen IA: comparten el cupo diario.
+// Las tres generaciones consumen IA: comparten el cupo diario.
 app.use(
-    ['/cv/adapt', '/api/cv/adapt', '/cv/proactive', '/api/cv/proactive'],
+    [
+        '/cv/adapt',
+        '/api/cv/adapt',
+        '/cv/proactive',
+        '/api/cv/proactive',
+        '/cv/build',
+        '/api/cv/build'
+    ],
     dailyAdaptCap
 );
 

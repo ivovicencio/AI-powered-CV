@@ -99,14 +99,28 @@ const cvSchema = objectSchema(
     ]
 );
 
-const strictResponseFormat = {
-    type: 'json_schema' as const,
-    json_schema: {
-        name: 'adapted_cv',
-        strict: true,
-        schema: cvSchema
-    }
-};
+export type GroqResponseFormat =
+    | { type: 'json_object' }
+    | {
+        type: 'json_schema';
+        json_schema: {
+            name: string;
+            strict: boolean;
+            schema: Record<string, unknown>;
+        };
+    };
 
-export const getCvResponseFormat = (model: string) =>
-    STRICT_JSON_SCHEMA_MODELS.has(model) ? strictResponseFormat : { type: 'json_object' as const };
+export const getStrictResponseFormat = (
+    model: string,
+    name: string,
+    schema: Record<string, unknown>
+): GroqResponseFormat =>
+    STRICT_JSON_SCHEMA_MODELS.has(model)
+        ? {
+            type: 'json_schema',
+            json_schema: { name, strict: true, schema }
+        }
+        : { type: 'json_object' };
+
+export const getCvResponseFormat = (model: string): GroqResponseFormat =>
+    getStrictResponseFormat(model, 'adapted_cv', cvSchema);

@@ -132,7 +132,7 @@ export const dailyAdaptCap = async (_req: Request, res: Response, next: NextFunc
     if (count > DAILY_LIMIT) {
         res.status(429).json({
             status: '0',
-            msg: 'Se alcanzó el cupo diario de adaptaciones. Volvé mañana.'
+            msg: 'Se alcanzó el cupo diario de generación de CVs. Volvé mañana.'
         });
         return;
     }
