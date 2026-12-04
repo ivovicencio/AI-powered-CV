@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="front-ai-cv/public/logo.png" alt="CVOLVE" width="400" />
+  <img src="front-ai-cv/public/logo.png" alt="armadito" width="400" />
 </p>
 
-<h1 align="center">CVOLVE — tu CV, ajustado a la oferta que querés</h1>
+<h1 align="center">armadito — tu CV, ajustado a la oferta que querés</h1>
 
 <p align="center">
   <a href="https://github.com/ivovicencio/AI-powered-CV/actions/workflows/ci.yml"><img src="https://github.com/ivovicencio/AI-powered-CV/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
@@ -14,13 +14,13 @@
 </p>
 
 <p align="center">
-  <a href="https://cvolve-lime.vercel.app"><strong>Probar CVOLVE</strong></a>
+  <a href="https://cvolve-lime.vercel.app"><strong>Probar armadito</strong></a>
   ·
   <a href="https://github.com/ivovicencio/AI-powered-CV/issues">Reportar un problema</a>
 </p>
 
 <p align="center">
-  Subís tu CV, pegás una oferta (o extraés la descripción desde un link) y CVOLVE te devuelve un CV adaptado, listo para exportar en DOCX o PDF.
+  Subís tu CV, pegás una oferta (o extraés la descripción desde un link) y armadito te devuelve un CV adaptado, listo para exportar en DOCX o PDF.
   <br />
   <strong>Sin registro. Sin base de datos. Sin guardar tus archivos. Open source.</strong>
 </p>
@@ -53,7 +53,7 @@
 
 ## Qué resuelve
 
-Adaptar un CV a cada oferta es repetitivo y fácil de hacer mal: se te escapan palabras clave, sobra experiencia irrelevante y terminás con tres versiones distintas del mismo archivo. CVOLVE automatiza ese ajuste con IA y te deja revisar el resultado antes de descargarlo. Está pensado para cualquier ocupación —incluidos perfiles de Economía, Finanzas y Contabilidad—: identifica las competencias que pide cada oferta, sin asumir que el puesto pertenece al rubro IT.
+Adaptar un CV a cada oferta es repetitivo y fácil de hacer mal: se te escapan palabras clave, sobra experiencia irrelevante y terminás con tres versiones distintas del mismo archivo. armadito automatiza ese ajuste con IA y te deja revisar el resultado antes de descargarlo. Está pensado para cualquier ocupación —incluidos perfiles de Economía, Finanzas y Contabilidad—: identifica las competencias que pide cada oferta, sin asumir que el puesto pertenece al rubro IT.
 
 Está pensado para **uso público y abierto**: cualquiera que abra la URL puede usarlo, sin códigos ni invitaciones. El coste de la API se controla con límites, no con barreras de entrada.
 
@@ -61,8 +61,8 @@ Está pensado para **uso público y abierto**: cualquiera que abra la URL puede 
 
 - **Extracción de ofertas:** pegás una URL pública y el backend prioriza datos estructurados de ofertas (JobPosting/JSON-LD), con lectura del contenido visible como alternativa. Si el sitio bloquea el acceso, podés pegar el texto manualmente.
 - **Adaptación con IA para distintos sectores:** Groq identifica competencias, experiencia relevante y habilidades transferibles en el CV, y las relaciona con la oferta. Los términos ATS se usan de forma natural, sin inventar requisitos, experiencia ni logros.
-- **Postulación espontánea:** elegí un rubro y después una empresa, multinacional u organismo público (o escribí el nombre de tu destino), subí tu CV y generá una versión orientada a ese destino junto con una nota editable para acompañar el envío. No hace falta que exista una oferta: **CVOLVE no envía ni guarda el CV**, el envío lo hacés vos.
-- **Sugerencias directas:** escribís una idea y CVOLVE abre WhatsApp con el mensaje preparado; no se envía hasta que lo confirmes.
+- **Postulación espontánea:** elegí un rubro y después una empresa, multinacional u organismo público (o escribí el nombre de tu destino), subí tu CV y generá una versión orientada a ese destino junto con una nota editable para acompañar el envío. No hace falta que exista una oferta: **armadito no envía ni guarda el CV**, el envío lo hacés vos.
+- **Sugerencias directas:** escribís una idea y armadito abre WhatsApp con el mensaje preparado; no se envía hasta que lo confirmes.
 - **Revisión del resultado:** corregís el texto directamente en la vista previa, copiás en texto plano o descargás; los cambios se mantienen solo en la sesión actual.
 - **Exportación:** DOCX y PDF generados en el servidor con `docx` y `pdfkit`.
 - **Cero almacenamiento:** el archivo se procesa en memoria y se descarta; no hay base de datos ni subidas persistentes.
@@ -101,15 +101,15 @@ Navegador
 
 > La clave de Groq vive **solo en el backend**. El bundle del navegador no contiene la key ni la URL de la API.
 
-**Privacidad:** el texto extraído del CV y la oferta se envía a Groq para generar la adaptación. CVOLVE no guarda esos archivos ni el resultado en una base de datos; revisá las políticas de Groq antes de procesar información sensible.
+**Privacidad:** el texto extraído del CV y la oferta se envía a Groq para generar la adaptación. armadito no guarda esos archivos ni el resultado en una base de datos; revisá las políticas de Groq antes de procesar información sensible.
 
 ## PWA: instalala en tu dispositivo
 
-CVOLVE es una Progressive Web App. Una vez desplegada con HTTPS:
+armadito es una Progressive Web App. Una vez desplegada con HTTPS:
 
-- **Chrome / Edge:** aparece un botón **Instalar app** en la cabecera cuando el navegador lo permite. También podés usar el menú *Instalar CVOLVE*.
+- **Chrome / Edge:** aparece un botón **Instalar app** en la cabecera cuando el navegador lo permite. También podés usar el menú *Instalar armadito*.
 - **Safari (iPhone/iPad):** *Compartir → Agregar a pantalla de inicio*.
-- Se instala con nombre **CVOLVE**, icono propio y pantalla completa (`standalone`).
+- Se instala con nombre **armadito**, icono propio y pantalla completa (`standalone`).
 - La interfaz funciona sin conexión después de la primera carga: el service worker precarga HTML, CSS y JS, y guarda los assets bajo demanda.
 - Las llamadas a `/api` **no se cachean**: nunca vas a ver un CV adaptado viejo ni a repetir una petición por culpa de la caché.
 - Las actualizaciones de la app se aplican al cerrar las pestañas abiertas, comportamiento estándar de Angular Service Worker.
@@ -305,7 +305,7 @@ vercel.json                    # Services: frontend Angular y API en contenedor
 - [GitHub](https://github.com/ivovicencio)
 - [LinkedIn](https://www.linkedin.com/in/ivo-vicencio-rosas-7aaa44211/)
 
-Si CVOLVE te sirvió, una estrella al repo ayuda a que más personas lo encuentren.
+Si armadito te sirvió, una estrella al repo ayuda a que más personas lo encuentren.
 
 ## Licencia
 

@@ -1,6 +1,6 @@
-# Contribuir a CVOLVE
+# Contribuir a armadito
 
-Gracias por querer mejorar CVOLVE. Este documento explica cómo levantar el proyecto, cómo trabajar y qué se espera de un pull request.
+Gracias por querer mejorar armadito. Este documento explica cómo levantar el proyecto, cómo trabajar y qué se espera de un pull request.
 
 ## Antes de empezar
 
@@ -48,7 +48,7 @@ También podés correr `npm run test:front` y `npm run test:backend` por separad
 
 ## Flujo de trabajo
 
-CVOLVE usa un flujo liviano basado en pull requests; no mantiene una rama `develop`.
+armadito usa un flujo liviano basado en pull requests; no mantiene una rama `develop`.
 
 1. Creá una rama desde `main`: `feat/nombre-corto`, `fix/nombre-corto` o `docs/nombre-corto`.
 2. Usá [Conventional Commits](https://www.conventionalcommits.org/), por ejemplo `feat: agregar exportación DOCX` o `fix: validar archivos PDF vacíos`.
@@ -74,7 +74,7 @@ Abrí un issue con: qué esperabas, qué pasó, pasos para reproducirlo, navegad
 
 ## Diseño y alcance
 
-CVOLVE es un MVP deliberadamente chico: sin cuentas, sin base de datos y sin almacenamiento de archivos. Las peticiones que consumo tokens (IA y extracción) están limitadas por IP y por cupo diario. Si tu idea aumenta el coste por usuario, conversalo antes en un issue.
+armadito es un MVP deliberadamente chico: sin cuentas, sin base de datos y sin almacenamiento de archivos. Las peticiones que consumo tokens (IA y extracción) están limitadas por IP y por cupo diario. Si tu idea aumenta el coste por usuario, conversalo antes en un issue.
 
 ## Código de conducta
 

@@ -10,8 +10,9 @@
 
 .brand-logo {
   display: block;
-  width: 200px;
-  height: 50px;
+  width: auto;
+  height: 54px;
+  max-width: 220px;
   object-fit: contain;
   object-position: left center;
 }
@@ -24,8 +25,9 @@
 
 @media (max-width: 575.98px) {
   .brand-logo {
-    width: 156px;
-    height: 42px;
+    width: auto;
+    height: 44px;
+    max-width: 170px;
   }
 
   .brand-description {

@@ -89,7 +89,7 @@ export const rateLimiter = async (req: Request, res: Response, next: NextFunctio
     let count: number;
     if (hasRedis) {
         try {
-            count = await redisIncrWithTtl(`cvolve:rl:${key}`, Math.ceil(WINDOW_MS / 1000));
+            count = await redisIncrWithTtl(`armadito:rl:${key}`, Math.ceil(WINDOW_MS / 1000));
         } catch (error) {
             console.error('Rate limit con Redis falló, uso memoria:', error);
             count = incrementInMemory(ipCounters, key, resetAt);
@@ -118,7 +118,7 @@ export const dailyAdaptCap = async (_req: Request, res: Response, next: NextFunc
     let count: number;
     if (hasRedis) {
         try {
-            count = await redisIncrWithTtl(`cvolve:daily:${day}`, 48 * 60 * 60);
+            count = await redisIncrWithTtl(`armadito:daily:${day}`, 48 * 60 * 60);
         } catch (error) {
             console.error('Cupo diario con Redis falló, uso memoria:', error);
             count = dailyCounter.day === day ? dailyCounter.count + 1 : 1;

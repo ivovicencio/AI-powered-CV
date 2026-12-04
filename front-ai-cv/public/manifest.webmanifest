@@ -1,6 +1,6 @@
 {
-  "name": "CVOLVE — Adaptador de CV con IA",
-  "short_name": "CVOLVE",
+  "name": "armadito — Adaptador de CV con IA",
+  "short_name": "armadito",
   "description": "Adaptá tu CV a una oferta laboral concreta con IA. Sin registro, sin almacenamiento y open source.",
   "id": "/",
   "start_url": "/",

@@ -2,7 +2,7 @@
 
 ## Nuestro compromiso
 
-Queremos que CVOLVE sea un espacio abierto y seguro para participar, sin importar edad, género, identidad, orientación, discapacidad, etnia, religión, nacionalidad o nivel de experiencia.
+Queremos que armadito sea un espacio abierto y seguro para participar, sin importar edad, género, identidad, orientación, discapacidad, etnia, religión, nacionalidad o nivel de experiencia.
 
 ## Estándares
 
@@ -26,7 +26,7 @@ Las personas mantenedoras pueden editar o cerrar comentarios, issues y pull requ
 
 ## Alcance
 
-Aplica a todos los espacios del proyecto: issues, pull requests, discusiones, commits y cualquier comunicación pública vinculada a CVOLVE.
+Aplica a todos los espacios del proyecto: issues, pull requests, discusiones, commits y cualquier comunicación pública vinculada a armadito.
 
 ## Aplicación
 

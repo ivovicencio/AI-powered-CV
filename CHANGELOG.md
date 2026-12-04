@@ -2,6 +2,13 @@
 
 Todos los cambios relevantes se documentan acá. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [SemVer](https://semver.org/lang/es/).
 
+## [Unreleased]
+
+### Changed
+
+- El proyecto pasa a llamarse **armadito** en la interfaz, la PWA, los metadatos y la documentación.
+- Nuevos logos: el icono cuadrado del armadillo reemplaza favicons e iconos PWA, y el logo horizontal con letras reemplaza la imagen de cabecera y la de Open Graph.
+
 ## [0.2.0] - 2026-11-18
 
 ### Added

@@ -1,6 +1,6 @@
-# Frontend de CVOLVE
+# Frontend de armadito
 
-Este directorio contiene la aplicación Angular 21 y la PWA de CVOLVE.
+Este directorio contiene la aplicación Angular 21 y la PWA de armadito.
 
 Para instalar el proyecto completo, iniciar frontend y backend, ejecutar pruebas y desplegar, consultá el [README principal](../README.md).
 

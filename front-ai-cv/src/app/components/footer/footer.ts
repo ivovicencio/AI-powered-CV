@@ -32,7 +32,7 @@ export class Footer {
     const message = this.suggestion().trim();
     if (!message) return;
 
-    const text = `Sugerencia para CVOLVE:\n\n${message}`;
+    const text = `Sugerencia para armadito:\n\n${message}`;
     window.open(
       `https://wa.me/5492995757328?text=${encodeURIComponent(text)}`,
       '_blank',
